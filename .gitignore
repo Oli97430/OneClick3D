@@ -1,0 +1,55 @@
+# ============================================================
+#  OneClick3D - Hunyuan3D2 Windows Portable
+# ============================================================
+
+# ---------- Heavy runtime (not source) ----------
+Hunyuan3D2_WinPortable/python_standalone/
+Hunyuan3D2_WinPortable/HuggingFaceHub/
+Hunyuan3D2_WinPortable/MinGit/
+Hunyuan3D2_WinPortable/pycache/
+
+# ---------- Model checkpoints / weights / ONNX ----------
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+*.onnx
+!installer/*.bin
+
+# ---------- Generated outputs ----------
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/save_dir/
+Hunyuan3D2_WinPortable/generated_gallery/
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/prompt_history.json
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/logs/
+
+# ---------- Build artifacts ----------
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/hy3dpaint/custom_rasterizer/build/
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/hy3dpaint/custom_rasterizer/*.pyd
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/hy3dpaint/custom_rasterizer/*.so
+
+# ---------- Installer staging & output ----------
+installer/_staging/
+installer/Output/
+
+# ---------- Python caches ----------
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# ---------- User presets ----------
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/presets/custom/
+
+# ---------- Temp / monitoring tools ----------
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/CoreTemp/
+Hunyuan3D2_WinPortable/Hunyuan3D-2.1/LibreHardwareMonitor/

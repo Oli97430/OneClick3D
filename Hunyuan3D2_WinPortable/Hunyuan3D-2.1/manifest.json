@@ -1,0 +1,22 @@
+{
+  "name": "Hunyuan3D-2.1",
+  "short_name": "Hunyuan3D",
+  "description": "Hunyuan3D-2.1 - AI 3D Model Generation",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6567C9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["ai", "3d", "generation"],
+  "lang": "en",
+  "scope": "/",
+  "prefer_related_applications": false
+}
+

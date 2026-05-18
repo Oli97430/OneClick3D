@@ -1,0 +1,15 @@
+[
+  {
+    "timestamp": "2026-05-11 08:37:42",
+    "prompt": "Paysan, in the style of populous, contre-jour, texture réaliste, ultra haute résolution, règle some tiers, material visible, high contrast, strong contrast",
+    "image_path": "F:\\AI\\Hunyuan3D2_WinPortable_cu129.7z\\Hunyuan3D2_WinPortable\\Hunyuan3D-2.1\\generated_gallery\\txt_generated_20260511_083742.png",
+    "generation_params": {
+      "steps": 30,
+      "guidance_scale": 5,
+      "seed": 1234,
+      "octree_resolution": 256,
+      "type": "text_to_3d",
+      "mesh_file": "./save_dir\\6a5c5d7e-1225-4100-bdbe-0d145629eb38\\white_mesh.stl"
+    }
+  }
+]

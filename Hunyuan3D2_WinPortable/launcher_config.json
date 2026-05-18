@@ -1,0 +1,73 @@
+{
+    "last_selected_program": "Hunyuan3D-2.1",
+    "global_settings": {
+        "HTTP_PROXY": "",
+        "HTTPS_PROXY": "",
+        "PIP_INDEX_URL": "",
+        "HF_ENDPOINT": ""
+    },
+    "Hunyuan3D-2": {
+        "_enable_texture_gen": true,
+        "_model_select": "--h2",
+        "--turbo": false,
+        "--enable_t23d": true,
+        "--profile": "5"
+    },
+    "Hunyuan3D-2-vanilla": {
+        "_enable_texture_gen": true,
+        "--low_vram_mode": true,
+        "--enable_flashvdm": false,
+        "--enable_t23d": true,
+        "--model_path": "tencent/Hunyuan3D-2",
+        "--subfolder": "hunyuan3d-dit-v2-0",
+        "--texgen_model_path": "tencent/Hunyuan3D-2",
+        "--mc_algo": "mc",
+        "--host": "0.0.0.0",
+        "--port": "8080"
+    },
+    "Hunyuan3D-2.1": {
+        "_enable_texture_gen": true,
+        "--enable_t23d": true,
+        "--low_vram_mode": false,
+        "--profile": "1"
+    },
+    "API-OneClick3D-2": {
+        "_enable_texture_gen": null,
+        "--model_path": "tencent/Hunyuan3D-2mini",
+        "--texgen_model_path": "tencent/Hunyuan3D-2",
+        "--host": "0.0.0.0",
+        "--port": "8081"
+    },
+    "API-OneClick3D-2.1": {
+        "--low_vram_mode": true,
+        "--model_path": "tencent/Hunyuan3D-2.1",
+        "--subfolder": "hunyuan3d-dit-v2-1",
+        "--host": "0.0.0.0",
+        "--port": "8081"
+    },
+    "OneClick3D-2": {
+        "_enable_texture_gen": true,
+        "_model_select": "--mv",
+        "--turbo": false,
+        "--enable_t23d": true,
+        "--profile": "5"
+    },
+    "OneClick3D-2-vanilla": {
+        "_enable_texture_gen": true,
+        "--low_vram_mode": true,
+        "--enable_flashvdm": false,
+        "--enable_t23d": true,
+        "--model_path": "tencent/Hunyuan3D-2",
+        "--subfolder": "hunyuan3d-dit-v2-0",
+        "--texgen_model_path": "tencent/Hunyuan3D-2",
+        "--mc_algo": "dmc",
+        "--host": "0.0.0.0",
+        "--port": "8080"
+    },
+    "OneClick3D-2.1": {
+        "_enable_texture_gen": false,
+        "--low_vram_mode": false,
+        "--profile": "1",
+        "--enable_t23d": false
+    }
+}

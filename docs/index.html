@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OneClick3D — Hunyuan3D 2.1 Windows Portable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0A0A0B;
+    --bg-elev:   #131316;
+    --bg-deep:   #060607;
+    --line:      #2A2A2E;
+    --line-soft: #1A1A1E;
+    --txt:       #E8E4DC;
+    --txt-mute:  #6E6E78;
+    --txt-dim:   #3F3F46;
+    --accent:    #FF5C1A;
+    --accent-2:  #00D4FF;
+    --warn:      #FFB800;
+    --grid:      rgba(255, 92, 26, 0.04);
+    --mono:      'JetBrains Mono', ui-monospace, monospace;
+    --display:   'Antonio', 'Arial Narrow', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    cursor: crosshair;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Grain & grid background ---------- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 2;
+    mix-blend-mode: overlay;
+  }
+
+  /* ---------- Crosshair corners ---------- */
+  .corner {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .corner::before, .corner::after {
+    content: '';
+    position: absolute;
+    background: var(--accent);
+  }
+  .corner::before { width: 100%; height: 1px; top: 50%; }
+  .corner::after { width: 1px; height: 100%; left: 50%; }
+  .corner.tl { top: 16px; left: 16px; }
+  .corner.tr { top: 16px; right: 16px; }
+  .corner.bl { bottom: 16px; left: 16px; }
+  .corner.br { bottom: 16px; right: 16px; }
+
+  /* ---------- Header bar ---------- */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 48px;
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 56px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    z-index: 50;
+    color: var(--txt-mute);
+  }
+  .topbar .left, .topbar .right { display: flex; gap: 24px; align-items: center; }
+  .topbar .sig {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+  .topbar .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 2s infinite;
+    vertical-align: middle;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 92, 26, 0.6); }
+    50% { opacity: 0.6; box-shadow: 0 0 0 4px rgba(255, 92, 26, 0); }
+  }
+  .topbar a { color: var(--txt-mute); text-decoration: none; transition: color 0.2s; }
+  .topbar a:hover { color: var(--accent); }
+
+  /* ---------- Layout container ---------- */
+  .frame {
+    position: relative;
+    padding: 96px 56px 48px;
+    z-index: 5;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    min-height: 90vh;
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    gap: 64px;
+    align-items: center;
+    padding: 48px 0 80px;
+  }
+
+  .hero-meta {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: 24px;
+    font-size: 10px;
+    color: var(--txt-mute);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .hero-meta span:first-child { color: var(--accent); }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(80px, 14vw, 240px);
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--txt);
+    margin-top: 32px;
+  }
+  .hero h1 .num {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.5em;
+    vertical-align: top;
+    margin-top: 0.1em;
+    margin-left: 0.1em;
+    font-weight: 300;
+  }
+  .hero h1 .slash {
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .hero h1 span.reveal {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sub {
+    margin-top: 32px;
+    max-width: 540px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--txt);
+    opacity: 0;
+    animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.4s forwards;
+  }
+  .hero-sub strong { color: var(--accent); font-weight: 500; }
+
+  .hero-actions {
+    margin-top: 40px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.7s forwards;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 28px;
+    border: 1px solid var(--accent);
+    color: var(--bg);
+    background: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--txt);
+    transform: translateY(101%);
+    transition: transform 0.25s cubic-bezier(0.7, 0, 0.3, 1);
+    z-index: 0;
+  }
+  .btn:hover::before { transform: translateY(0); }
+  .btn span { position: relative; z-index: 1; }
+  .btn:hover { border-color: var(--txt); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--accent);
+  }
+  .btn-ghost::before { background: var(--accent); }
+  .btn-ghost:hover span { color: var(--bg); }
+
+  .btn .arrow {
+    transition: transform 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+  .btn:hover .arrow { transform: translateX(4px); }
+
+  /* ---------- 3D viewport ---------- */
+  .viewport {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 480px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 92, 26, 0.05) 0%, transparent 60%),
+      var(--bg-deep);
+    opacity: 0;
+    animation: reveal 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s forwards;
+  }
+  .viewport canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .viewport-meta {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--txt-mute);
+    pointer-events: none;
+  }
+  .viewport-meta .live { color: var(--accent); }
+  .viewport-tag {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--txt-mute);
+  }
+  .viewport-tag b { color: var(--accent); font-weight: 700; }
+  .viewport::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  /* ---------- Marquee ---------- */
+  .marquee {
+    position: relative;
+    margin: 80px -56px 0;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    background: var(--bg-deep);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 64px;
+    white-space: nowrap;
+    animation: scroll 40s linear infinite;
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .marquee-track span:nth-child(odd) { color: var(--accent); }
+  .marquee-track span:nth-child(even) { color: var(--txt); }
+  .marquee-track span.x { color: var(--txt-dim); }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ---------- Section header ---------- */
+  .sec {
+    padding: 120px 0;
+    border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .sec-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 64px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--txt-mute);
+  }
+  .sec-label .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .sec-label h2 {
+    font-family: var(--display);
+    font-size: clamp(40px, 6vw, 84px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--txt);
+    text-transform: uppercase;
+    line-height: 0.9;
+    margin: 0;
+  }
+  .sec-label .stitch {
+    color: var(--txt-mute);
+    font-weight: 300;
+  }
+
+  /* ---------- Features grid ---------- */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .feat {
+    padding: 40px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    transition: background 0.3s;
+  }
+  .feat:hover {
+    background: var(--bg-elev);
+  }
+  .feat:hover .feat-num { color: var(--accent); }
+  .feat-num {
+    font-family: var(--display);
+    font-size: 56px;
+    font-weight: 300;
+    color: var(--txt-dim);
+    line-height: 1;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+    transition: color 0.3s;
+  }
+  .feat-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--txt);
+    margin-bottom: 12px;
+    letter-spacing: 0;
+  }
+  .feat-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--txt-mute);
+  }
+  .feat-spec {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    gap: 16px;
+  }
+
+  /* ---------- Stats strip ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+  }
+  .stat {
+    padding: 32px 28px;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--txt-mute);
+    margin-bottom: 12px;
+  }
+  .stat-value {
+    font-family: var(--display);
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .stat-value .unit {
+    font-size: 0.3em;
+    color: var(--txt-mute);
+    font-weight: 400;
+    margin-left: 4px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .stat-meta {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--txt);
+  }
+
+  /* ---------- Install / terminal ---------- */
+  .install-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 48px;
+  }
+  .install-text h3 {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--txt);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .install-text p {
+    color: var(--txt-mute);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .steps {
+    list-style: none;
+    counter-reset: step;
+  }
+  .steps li {
+    counter-increment: step;
+    padding: 20px 0 20px 56px;
+    border-bottom: 1px solid var(--line-soft);
+    position: relative;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 22px;
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .steps li strong {
+    display: block;
+    color: var(--txt);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    margin-bottom: 4px;
+  }
+  .steps li span { color: var(--txt-mute); font-size: 13px; }
+
+  .terminal {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    overflow: hidden;
+  }
+  .term-head {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--txt-mute);
+  }
+  .term-head .lights {
+    display: flex; gap: 6px;
+  }
+  .term-head .lights span {
+    width: 8px; height: 8px;
+    background: var(--line);
+    border-radius: 50%;
+  }
+  .term-head .lights span:first-child { background: var(--accent); }
+  .term-body {
+    padding: 24px 20px;
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .term-body .prompt { color: var(--accent); margin-right: 8px; }
+  .term-body .cmd { color: var(--txt); }
+  .term-body .out { color: var(--txt-mute); }
+  .term-body .ok { color: var(--accent-2); }
+  .term-body .warn { color: var(--warn); }
+  .term-body .blink::after {
+    content: '_';
+    color: var(--accent);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- Specs table ---------- */
+  .specs {
+    border: 1px solid var(--line);
+  }
+  .specs-row {
+    display: grid;
+    grid-template-columns: 280px 1fr 200px;
+    border-bottom: 1px solid var(--line-soft);
+    transition: background 0.2s;
+  }
+  .specs-row:last-child { border-bottom: none; }
+  .specs-row:hover { background: var(--bg-elev); }
+  .specs-row > div {
+    padding: 24px 28px;
+    border-right: 1px solid var(--line-soft);
+  }
+  .specs-row > div:last-child { border-right: none; }
+  .specs-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--txt-mute);
+  }
+  .specs-value {
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--txt);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .specs-tag {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    align-self: center;
+  }
+  .specs-row .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ---------- Models showcase ---------- */
+  .models {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .model {
+    border: 1px solid var(--line);
+    padding: 24px;
+    position: relative;
+    transition: all 0.3s;
+    background: var(--bg-deep);
+  }
+  .model:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+  }
+  .model-tag {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .model h4 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--txt);
+    line-height: 1;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .model .size {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    margin: 20px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .model .size small {
+    font-size: 0.35em;
+    color: var(--txt-mute);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-left: 4px;
+    font-weight: 400;
+  }
+  .model p {
+    color: var(--txt-mute);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 120px;
+    padding: 48px 0 24px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+    color: var(--txt-mute);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  footer h5 {
+    font-family: var(--display);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  footer a {
+    color: var(--txt-mute);
+    text-decoration: none;
+    display: block;
+    padding: 4px 0;
+    transition: color 0.2s;
+  }
+  footer a:hover { color: var(--accent); }
+  .footer-bottom {
+    grid-column: 1 / -1;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Measurement decoration ---------- */
+  .measure {
+    position: absolute;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .measure::before, .measure::after {
+    content: '';
+    position: absolute;
+    background: var(--accent);
+  }
+  .measure.left {
+    top: 0;
+    left: -40px;
+    bottom: 0;
+    width: 16px;
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .measure.left::before { left: 8px; top: 0; bottom: 0; width: 1px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1024px) {
+    .hero { grid-template-columns: 1fr; gap: 48px; }
+    .viewport { max-width: 100%; }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .install-grid { grid-template-columns: 1fr; }
+    .models { grid-template-columns: repeat(2, 1fr); }
+    .specs-row { grid-template-columns: 1fr; }
+    .specs-row > div { border-right: none; border-bottom: 1px solid var(--line-soft); }
+    .specs-row > div:last-child { border-bottom: none; }
+    footer { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .frame { padding: 80px 24px 32px; }
+    .topbar { padding: 0 24px; font-size: 9px; }
+    .topbar .left .hidden-sm, .topbar .right .hidden-sm { display: none; }
+    .features { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--line); }
+    .models { grid-template-columns: 1fr; }
+    .marquee-track { font-size: 16px; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<!-- ========== TOP BAR ========== -->
+<header class="topbar">
+  <div class="left">
+    <span class="sig"><span class="dot"></span>ONECLICK3D</span>
+    <span class="hidden-sm">REF/A-21.0</span>
+    <span class="hidden-sm">REV/05.25.26</span>
+  </div>
+  <div class="right">
+    <a href="#features" class="hidden-sm">FEAT.</a>
+    <a href="#models" class="hidden-sm">MODELS</a>
+    <a href="#install">INSTALL</a>
+    <a href="#specs" class="hidden-sm">SPEC.</a>
+    <a href="https://github.com/Oli97430/OneClick3D" target="_blank">SOURCE↗</a>
+  </div>
+</header>
+
+<main class="frame">
+
+  <!-- ========== HERO ========== -->
+  <section class="hero">
+    <div class="hero-meta">
+      <span>● LIVE/PUBLIC</span>
+      <span>BUILD 2.1.0</span>
+      <span>CUDA/12.9</span>
+      <span>WIN/X64</span>
+    </div>
+
+    <div class="hero-content">
+      <h1>
+        <span class="reveal" style="animation-delay: 0.1s">ONE</span><span class="slash reveal" style="animation-delay: 0.25s">/</span><span class="reveal" style="animation-delay: 0.4s">CLICK</span><br>
+        <span class="reveal" style="animation-delay: 0.6s">3D</span><span class="num reveal" style="animation-delay: 0.9s">.2.1</span>
+      </h1>
+
+      <p class="hero-sub">
+        A <strong>one-click Windows portable</strong> for Tencent Hunyuan3D 2.x. Drop an image, get a textured 3D mesh. Bundles Python 3.12, PyTorch, CUDA 12.9, a Gradio UI, a FastAPI server, and a PySide6 launcher in a single signed installer.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://github.com/Oli97430/OneClick3D/releases/tag/v2.1.0" target="_blank" class="btn">
+          <span>↓ DOWNLOAD .EXE</span>
+          <span class="arrow">→</span>
+        </a>
+        <a href="https://github.com/Oli97430/OneClick3D" target="_blank" class="btn btn-ghost">
+          <span>VIEW SOURCE</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 3D viewport -->
+    <div class="viewport" id="viewport">
+      <span class="viewport-tag"><b>FIG.01</b> &nbsp; ISO/PERSPECTIVE WIRE</span>
+      <span class="viewport-meta">
+        <span>OBJ_PRIMITIVE.gltf</span>
+        <span class="live">● RENDERING</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- ========== MARQUEE ========== -->
+  <div class="marquee">
+    <div class="marquee-track" id="marquee">
+      <span>IMAGE → 3D</span><span class="x">×</span>
+      <span>TEXT → 3D</span><span class="x">×</span>
+      <span>PBR TEXTURES</span><span class="x">×</span>
+      <span>GLB / OBJ / STL</span><span class="x">×</span>
+      <span>BLENDER ADDON</span><span class="x">×</span>
+      <span>REST API</span><span class="x">×</span>
+      <span>MMGP PROFILE 1–5</span><span class="x">×</span>
+      <span>NO MODELS BUNDLED</span><span class="x">×</span>
+      <!-- duplicate for seamless loop -->
+      <span>IMAGE → 3D</span><span class="x">×</span>
+      <span>TEXT → 3D</span><span class="x">×</span>
+      <span>PBR TEXTURES</span><span class="x">×</span>
+      <span>GLB / OBJ / STL</span><span class="x">×</span>
+      <span>BLENDER ADDON</span><span class="x">×</span>
+      <span>REST API</span><span class="x">×</span>
+      <span>MMGP PROFILE 1–5</span><span class="x">×</span>
+      <span>NO MODELS BUNDLED</span><span class="x">×</span>
+    </div>
+  </div>
+
+  <!-- ========== STATS ========== -->
+  <section class="sec">
+    <div class="sec-label">
+      <span><span class="num">01</span> / SYSTEM.OUTPUT</span>
+      <h2>Numbers<br>That matter</h2>
+      <span class="stitch">DATA SHEET — 2026</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Installer Size</div>
+        <div class="stat-value">3<span class="unit">GB</span></div>
+        <div class="stat-meta">Slim build, no models bundled</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Min VRAM</div>
+        <div class="stat-value">8<span class="unit">GB</span></div>
+        <div class="stat-meta">RTX 2060 and up, MMGP profile 5</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Model Variants</div>
+        <div class="stat-value">5<span class="unit">SKUs</span></div>
+        <div class="stat-meta">Mini, Standard, MV, 2.1, Turbo</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">First-run pull</div>
+        <div class="stat-value">31<span class="unit">GB</span></div>
+        <div class="stat-meta">Shape + texture + DINOv2 + DiT</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FEATURES ========== -->
+  <section class="sec" id="features">
+    <div class="sec-label">
+      <span><span class="num">02</span> / FEAT.MATRIX</span>
+      <h2>Built for<br>the workshop</h2>
+      <span class="stitch">06 MODULES — VERIFIED</span>
+    </div>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-num">01</div>
+        <div class="feat-title">Image → 3D</div>
+        <div class="feat-desc">Drop a PNG. Get a watertight mesh with PBR materials in under 90 seconds on an RTX 4070.</div>
+        <div class="feat-spec"><span>SHAPE</span><span>TEXTURE</span><span>UV</span></div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">02</div>
+        <div class="feat-title">Text → 3D</div>
+        <div class="feat-desc">Prompt-driven generation via HunyuanDiT-1.1 → Hunyuan3D pipeline. Optional GPT-4o-mini prompt enhancement.</div>
+        <div class="feat-spec"><span>DIT/1.1</span><span>OPENAI</span></div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">03</div>
+        <div class="feat-title">Gradio Web UI</div>
+        <div class="feat-desc">Localhost interface with prompt history, presets, gallery, OpenAI prompt enhancer. EN/ZH bundled.</div>
+        <div class="feat-spec"><span>HTTP/0.0.0.0</span><span>:8080</span></div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">04</div>
+        <div class="feat-title">REST API</div>
+        <div class="feat-desc">FastAPI with API-key auth, sliding-window rate limit, OpenAI-compatible schema for Blender integration.</div>
+        <div class="feat-spec"><span>FASTAPI</span><span>OAS3.1</span></div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">05</div>
+        <div class="feat-title">Desktop Launcher</div>
+        <div class="feat-desc">PySide6 control panel: pick the model variant, MMGP profile, proxy, HF mirror — start in one click.</div>
+        <div class="feat-spec"><span>PYSIDE6</span><span>JOB OBJ.</span></div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">06</div>
+        <div class="feat-title">Memory Aware</div>
+        <div class="feat-desc">Smart VRAM manager, OOM prevention, MMGP profiles 1–5, leak detection. Designed for low-VRAM cards.</div>
+        <div class="feat-spec"><span>MMGP</span><span>VRAM.OK</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MODELS ========== -->
+  <section class="sec" id="models">
+    <div class="sec-label">
+      <span><span class="num">03</span> / MODEL.CATALOG</span>
+      <h2>5 model<br>variants</h2>
+      <span class="stitch">DOWNLOADED ON 1ST LAUNCH</span>
+    </div>
+
+    <div class="models">
+      <div class="model">
+        <div class="model-tag">⬢ MINI</div>
+        <h4>Hy3D 2 mini</h4>
+        <p>Single-view input. Fastest. Default for most cases.</p>
+        <div class="size">6<small>GB</small></div>
+      </div>
+      <div class="model">
+        <div class="model-tag">⬢ STANDARD</div>
+        <h4>Hy3D 2</h4>
+        <p>Single-view, full quality. More VRAM, sharper detail.</p>
+        <div class="size">14<small>GB</small></div>
+      </div>
+      <div class="model">
+        <div class="model-tag">⬢ MULTI-VIEW</div>
+        <h4>Hy3D 2 MV</h4>
+        <p>Multi-view input. Best topology for orthographic refs.</p>
+        <div class="size">14<small>GB</small></div>
+      </div>
+      <div class="model">
+        <div class="model-tag">⬢ V2.1</div>
+        <h4>Hy3D 2.1</h4>
+        <p>Better quality, slower, no MV. Profile 5 default.</p>
+        <div class="size">13<small>GB</small></div>
+      </div>
+      <div class="model">
+        <div class="model-tag">⬢ TURBO</div>
+        <h4>Hy3D Turbo</h4>
+        <p>4-step distilled diffusion. ~5× faster, light quality cost.</p>
+        <div class="size">7<small>GB</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== INSTALL ========== -->
+  <section class="sec" id="install">
+    <div class="sec-label">
+      <span><span class="num">04</span> / DEPLOYMENT</span>
+      <h2>Install in<br>four moves</h2>
+      <span class="stitch">DURATION ≈ 6 MIN</span>
+    </div>
+
+    <div class="install-grid">
+      <div class="install-text">
+        <h3>The slim approach</h3>
+        <p>The installer ships at 3 GB — no AI weights inside. On first launch, the launcher pulls the model you selected from HuggingFace Hub. You only download what you actually use.</p>
+        <ol class="steps">
+          <li>
+            <strong>Download all 3 files</strong>
+            <span>Setup.exe + Setup-1.bin + Setup-2.bin from the GitHub Release. Same folder.</span>
+          </li>
+          <li>
+            <strong>Run Setup.exe</strong>
+            <span>Inno Setup wizard unpacks ~10 GB to your install location.</span>
+          </li>
+          <li>
+            <strong>Launch the GUI</strong>
+            <span>The PySide6 launcher opens. Pick a model variant + MMGP profile.</span>
+          </li>
+          <li>
+            <strong>First-run downloads</strong>
+            <span>Models stream from HuggingFace Hub into the local cache. One-time cost.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="terminal">
+        <div class="term-head">
+          <span>SHELL.OUT</span>
+          <span>uid=00.21.0</span>
+          <div class="lights"><span></span><span></span><span></span></div>
+        </div>
+        <div class="term-body">
+          <div><span class="prompt">$</span><span class="cmd">.\Hunyuan3D2_Setup.exe</span></div>
+          <div><span class="out">Inno Setup wizard 6.x &mdash; unpacking ~10 GB...</span></div>
+          <div><span class="out">stage 1/3 :: python_standalone &nbsp; <span class="ok">[ok]</span></span></div>
+          <div><span class="out">stage 2/3 :: Hunyuan3D-2.1 &nbsp;&nbsp;&nbsp; <span class="ok">[ok]</span></span></div>
+          <div><span class="out">stage 3/3 :: WinScripts-GUI &nbsp;&nbsp;&nbsp;&nbsp;<span class="ok">[ok]</span></span></div>
+          <div>&nbsp;</div>
+          <div><span class="prompt">&gt;</span><span class="cmd">RUN.bat</span></div>
+          <div><span class="out">[memory] GPU detected: RTX 4070 (12.0 GB)</span></div>
+          <div><span class="out">[hub]    pulling tencent/Hunyuan3D-2.1 ...</span></div>
+          <div><span class="out">[hub]    progress: ████████████████ 100%</span></div>
+          <div><span class="out">[gradio] http://127.0.0.1:8080 &nbsp;<span class="ok">[live]</span></span></div>
+          <div>&nbsp;</div>
+          <div><span class="prompt">$</span><span class="cmd blink"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SPECS ========== -->
+  <section class="sec" id="specs">
+    <div class="sec-label">
+      <span><span class="num">05</span> / REQUIREMENTS</span>
+      <h2>System<br>specification</h2>
+      <span class="stitch">CERTIFIED MIN / REC.</span>
+    </div>
+
+    <div class="specs">
+      <div class="specs-row">
+        <div class="specs-label">GPU</div>
+        <div class="specs-value">NVIDIA · RTX 2060 → 4090+</div>
+        <div class="specs-tag"><span class="pill">REQUIRED</span></div>
+      </div>
+      <div class="specs-row">
+        <div class="specs-label">VRAM</div>
+        <div class="specs-value">8 GB minimum · 12 GB+ recommended</div>
+        <div class="specs-tag">MMGP·P5</div>
+      </div>
+      <div class="specs-row">
+        <div class="specs-label">OS</div>
+        <div class="specs-value">Windows 10 / 11 · x64</div>
+        <div class="specs-tag">SIGNED</div>
+      </div>
+      <div class="specs-row">
+        <div class="specs-label">RAM</div>
+        <div class="specs-value">16 GB minimum · 32 GB recommended</div>
+        <div class="specs-tag">DDR4+</div>
+      </div>
+      <div class="specs-row">
+        <div class="specs-label">Disk</div>
+        <div class="specs-value">~90 GB total · install + models</div>
+        <div class="specs-tag">NVMe·REC.</div>
+      </div>
+      <div class="specs-row">
+        <div class="specs-label">CUDA</div>
+        <div class="specs-value">12.9 bundled · auto-detect</div>
+        <div class="specs-tag">INCLUDED</div>
+      </div>
+      <div class="specs-row">
+        <div class="specs-label">Network</div>
+        <div class="specs-value">~30 GB pull on first launch</div>
+        <div class="specs-tag">HF·HUB</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div>
+      <h5>SOURCE</h5>
+      <a href="https://github.com/Oli97430/OneClick3D" target="_blank">github.com/Oli97430/OneClick3D ↗</a>
+      <a href="https://github.com/Oli97430/OneClick3D/releases/tag/v2.1.0" target="_blank">Release v2.1.0 ↗</a>
+      <a href="https://github.com/Oli97430/OneClick3D/issues" target="_blank">Issues / bugs ↗</a>
+      <a href="https://github.com/Tencent-Hunyuan/Hunyuan3D-2" target="_blank">Tencent Hunyuan3D upstream ↗</a>
+    </div>
+    <div>
+      <h5>STACK</h5>
+      <a href="https://www.python.org/" target="_blank">Python 3.12 · embedded</a>
+      <a href="https://pytorch.org/" target="_blank">PyTorch · CUDA 12.9</a>
+      <a href="https://www.gradio.app/" target="_blank">Gradio 4.x</a>
+      <a href="https://fastapi.tiangolo.com/" target="_blank">FastAPI</a>
+      <a href="https://wiki.qt.io/PySide6" target="_blank">PySide6</a>
+      <a href="https://jrsoftware.org/isinfo.php" target="_blank">Inno Setup 6</a>
+    </div>
+    <div>
+      <h5>UPSTREAM</h5>
+      <a href="https://huggingface.co/tencent/Hunyuan3D-2.1" target="_blank">tencent/Hunyuan3D-2.1 ↗</a>
+      <a href="https://huggingface.co/facebook/dinov2-giant" target="_blank">facebook/dinov2-giant ↗</a>
+      <a href="https://huggingface.co/Tencent-Hunyuan/HunyuanDiT-v1.1" target="_blank">HunyuanDiT-v1.1 ↗</a>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 ONECLICK3D · MIT LICENSE</span>
+      <span>BUILD 2.1.0 · CUDA/12.9 · WIN/X64</span>
+      <span>HANDCRAFTED IN FRANCE</span>
+    </div>
+  </footer>
+
+</main>
+
+<!-- ========== Three.js viewport ========== -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function() {
+  const container = document.getElementById('viewport');
+  if (!container || !window.THREE) return;
+
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+  camera.position.set(2.6, 1.8, 2.6);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(window.devicePixelRatio || 1);
+  container.appendChild(renderer.domElement);
+
+  // Wireframe icosahedron (sub-divided) — feels like a generated 3D mesh
+  const geo = new THREE.IcosahedronGeometry(1.0, 2);
+  const wireMat = new THREE.LineBasicMaterial({ color: 0xFF5C1A, transparent: true, opacity: 0.85 });
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo), wireMat);
+
+  // Subtle filled inner shape
+  const innerGeo = new THREE.IcosahedronGeometry(0.99, 2);
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: 0x1A1A1E, transparent: true, opacity: 0.35,
+    side: THREE.DoubleSide
+  });
+  const inner = new THREE.Mesh(innerGeo, innerMat);
+
+  // Vertex points
+  const pointsMat = new THREE.PointsMaterial({ color: 0xFFB800, size: 0.04, sizeAttenuation: true });
+  const points = new THREE.Points(geo, pointsMat);
+
+  const group = new THREE.Group();
+  group.add(inner, wire, points);
+  scene.add(group);
+
+  // Axis lines (faint, blueprint feel)
+  const axisMat = new THREE.LineBasicMaterial({ color: 0x6E6E78, transparent: true, opacity: 0.18 });
+  const makeAxis = (vec) => {
+    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), vec]);
+    return new THREE.Line(g, axisMat);
+  };
+  scene.add(
+    makeAxis(new THREE.Vector3(2, 0, 0)),
+    makeAxis(new THREE.Vector3(0, 2, 0)),
+    makeAxis(new THREE.Vector3(0, 0, 2)),
+  );
+
+  // Bounding box reference
+  const bboxGeo = new THREE.BoxGeometry(2.4, 2.4, 2.4);
+  const bbox = new THREE.LineSegments(
+    new THREE.EdgesGeometry(bboxGeo),
+    new THREE.LineBasicMaterial({ color: 0x6E6E78, transparent: true, opacity: 0.15 })
+  );
+  scene.add(bbox);
+
+  let t = 0;
+  function tick() {
+    t += 0.005;
+    group.rotation.y = t;
+    group.rotation.x = Math.sin(t * 0.5) * 0.15;
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // Handle resize
+  function resize() {
+    const w2 = container.clientWidth;
+    const h2 = container.clientHeight;
+    camera.aspect = w2 / h2;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w2, h2);
+  }
+  window.addEventListener('resize', resize);
+})();
+</script>
+
+</body>
+</html>

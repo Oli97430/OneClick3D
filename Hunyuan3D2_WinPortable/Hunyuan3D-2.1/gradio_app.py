@@ -175,6 +175,17 @@ def refresh_generated_gallery():
 
 # Stable gallery folder (relative to this script, not CWD)
 _GALLERY_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generated_gallery")
+os.makedirs(_GALLERY_FOLDER, exist_ok=True)
+
+# Allow Gradio to serve thumbnails from the gallery folder.
+# When the app is mounted via gr.mount_gradio_app() (instead of demo.launch(allowed_paths=...)),
+# set_static_paths is the only way to whitelist absolute paths outside CWD — without this,
+# the Gallery component receives the entries but the browser silently fails to load each image.
+try:
+    gr.set_static_paths(paths=[_GALLERY_FOLDER])
+except (AttributeError, TypeError):
+    # Older Gradio versions (<4.21) don't have set_static_paths — gracefully skip.
+    logger.debug("gr.set_static_paths unavailable (Gradio < 4.21?); gallery may not display.")
 
 
 def _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, mesh_path):
@@ -182,6 +193,8 @@ def _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_sc
     if not caption or not caption.strip():
         return
     try:
+        # _GALLERY_FOLDER already created at module load, but re-ensure on each save
+        # in case the directory was deleted at runtime.
         os.makedirs(_GALLERY_FOLDER, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

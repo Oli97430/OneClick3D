@@ -1567,5 +1567,12 @@ if __name__ == '__main__':
     if args.low_vram_mode:
         torch.cuda.empty_cache()
     demo = build_app()
-    app = gr.mount_gradio_app(app, demo, path="/")
+    # Whitelist the gallery + save dirs for file serving. Belt-and-suspenders with the
+    # module-level gr.set_static_paths(): mount_gradio_app() does not accept demo.launch()'s
+    # allowed_paths implicitly, so pass it explicitly here. Without this, the Text-to-3D
+    # Gallery thumbnails (absolute paths outside CWD) return HTTP 403 at /gradio_api/file=.
+    app = gr.mount_gradio_app(
+        app, demo, path="/",
+        allowed_paths=[_GALLERY_FOLDER, str(Path(SAVE_DIR).absolute())],
+    )
     uvicorn.run(app, host=args.host, port=args.port)

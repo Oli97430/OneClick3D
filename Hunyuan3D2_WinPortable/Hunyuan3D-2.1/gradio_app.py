@@ -188,8 +188,14 @@ except (AttributeError, TypeError):
     logger.debug("gr.set_static_paths unavailable (Gradio < 4.21?); gallery may not display.")
 
 
-def _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, mesh_path):
-    """Create a thumbnail image for the gallery and persist metadata. Returns None on failure."""
+def _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, mesh_path, image=None):
+    """Persist a gallery thumbnail + metadata for a generation. Returns None on failure.
+
+    If `image` (the actual generated/input PIL image) is provided, a resized copy of
+    THAT image is stored as the thumbnail — this is what the user actually generated.
+    The Gallery component shows the prompt as a caption separately, so no text overlay
+    is needed. Only when no image is available do we fall back to a text-only card.
+    """
     if not caption or not caption.strip():
         return
     try:
@@ -201,28 +207,37 @@ def _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_sc
         gallery_image_path = os.path.join(_GALLERY_FOLDER, f"txt_generated_{timestamp}.png")
 
         from PIL import Image as _Image, ImageDraw, ImageFont
-        placeholder_img = _Image.new('RGB', (512, 512), color=(240, 248, 255))
-        draw = ImageDraw.Draw(placeholder_img)
 
-        try:
-            font = ImageFont.load_default()
-        except Exception:
-            font = None
+        if isinstance(image, _Image.Image):
+            # Store a thumbnail of the REAL generated image (AI image for Text->3D,
+            # or the input image for Image->3D). This is the visual the user expects.
+            thumb = image.convert("RGB").copy()
+            thumb.thumbnail((512, 512), _Image.LANCZOS)
+            thumb.save(gallery_image_path)
+        else:
+            # Fallback: text-only placeholder card when no source image is available.
+            placeholder_img = _Image.new('RGB', (512, 512), color=(240, 248, 255))
+            draw = ImageDraw.Draw(placeholder_img)
 
-        draw.text((50, 50), t("gallery.caption_title"), fill='darkblue', font=font)
+            try:
+                font = ImageFont.load_default()
+            except Exception:
+                font = None
 
-        text_lines = [caption[i:i+40] for i in range(0, len(caption), 40)]
-        y_offset = 120
-        for line in text_lines[:6]:
-            draw.text((50, y_offset), line, fill='black', font=font)
-            y_offset += 30
+            draw.text((50, 50), t("gallery.caption_title"), fill='darkblue', font=font)
 
-        draw.text((50, 350), f"Seed: {seed}", fill='darkgreen', font=font)
-        draw.text((50, 380), f"Steps: {steps}", fill='darkgreen', font=font)
-        draw.text((50, 410), t("gallery.caption_resolution", octree_resolution=octree_resolution), fill='darkgreen', font=font)
-        draw.text((50, 450), t("gallery.caption_date", date=timestamp[:10]), fill='gray', font=font)
+            text_lines = [caption[i:i+40] for i in range(0, len(caption), 40)]
+            y_offset = 120
+            for line in text_lines[:6]:
+                draw.text((50, y_offset), line, fill='black', font=font)
+                y_offset += 30
 
-        placeholder_img.save(gallery_image_path)
+            draw.text((50, 350), f"Seed: {seed}", fill='darkgreen', font=font)
+            draw.text((50, 380), f"Steps: {steps}", fill='darkgreen', font=font)
+            draw.text((50, 410), t("gallery.caption_resolution", octree_resolution=octree_resolution), fill='darkgreen', font=font)
+            draw.text((50, 450), t("gallery.caption_date", date=timestamp[:10]), fill='gray', font=font)
+
+            placeholder_img.save(gallery_image_path)
 
         generation_params = {
             "steps": steps,
@@ -679,8 +694,8 @@ def generation_all(
         _mem.clear_cache()
     elif args.low_vram_mode:
         torch.cuda.empty_cache()
-    # Save gallery thumbnail for text-to-3D generations
-    _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, glb_path_textured)
+    # Save gallery thumbnail for text-to-3D generations (use the real generated image)
+    _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, glb_path_textured, image)
 
     progress(1.0, desc=t("progress.textured_ready"))
     return (
@@ -731,9 +746,9 @@ def shape_generation(
     path = export_mesh(mesh, save_folder, textured=False)
     model_viewer_html = build_model_viewer_html(save_folder, height=HTML_HEIGHT, width=HTML_WIDTH)
     
-    # Save gallery thumbnail for text-to-3D generations
-    _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, path)
-    
+    # Save gallery thumbnail for text-to-3D generations (use the real generated image)
+    _save_gallery_thumbnail(caption, seed, steps, octree_resolution, guidance_scale, path, image)
+
     if args.low_vram_mode:
         torch.cuda.empty_cache()
     return (
